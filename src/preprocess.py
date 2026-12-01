@@ -25,3 +25,19 @@ eval_tf = A.Compose([
     A.Resize(IMG_SIZE, IMG_SIZE),
     A.Normalize(mean=MEAN, std=STD),
 ])
+
+# Rare classes get stronger augmentation (akiec, df, vasc, bcc)
+RARE_CLASSES = {"akiec", "df", "vasc", "bcc"}
+
+heavy_tf = A.Compose([
+    A.Resize(IMG_SIZE, IMG_SIZE),
+    A.HorizontalFlip(),
+    A.VerticalFlip(),
+    A.RandomRotate90(),
+    A.Rotate(limit=180, p=0.8),
+    A.ColorJitter(0.3, 0.3, 0.3, 0.1, p=0.7),
+    A.Normalize(mean=MEAN, std=STD),
+])
+
+def get_train_transform(label):
+    return heavy_tf if label in RARE_CLASSES else train_tf
